@@ -4,3 +4,4 @@ build/
 install/
 log/
 .vscode/
+.pytest_cache/

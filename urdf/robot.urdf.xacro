@@ -1,0 +1,103 @@
+<?xml version="1.0"?>
+<robot name="surface_bot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <material name="blue"><color rgba="0 0 0.8 1"/></material>
+  <material name="black"><color rgba="0.1 0.1 0.1 1"/></material>
+
+  <link name="base_link">
+    <visual>
+      <geometry><box size="0.6 0.4 0.15"/></geometry>
+      <material name="blue"/>
+    </visual>
+    <collision>
+      <geometry><box size="0.6 0.4 0.15"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="10.0"/>
+      <inertia ixx="0.2" ixy="0" ixz="0" iyy="0.4" iyz="0" izz="0.5"/>
+    </inertial>
+  </link>
+
+  <xacro:macro name="wheel" params="prefix x_reflect y_reflect">
+    <link name="${prefix}_wheel">
+      <visual>
+        <geometry><cylinder radius="0.1" length="0.05"/></geometry>
+        <material name="black"/>
+      </visual>
+      <collision>
+        <geometry><cylinder radius="0.1" length="0.05"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="1.0"/>
+        <inertia ixx="0.003" ixy="0" ixz="0" iyy="0.003" iyz="0" izz="0.005"/>
+      </inertial>
+    </link>
+
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${prefix}_wheel"/>
+      <origin xyz="${x_reflect*0.2} ${y_reflect*0.25} -0.05" rpy="${pi/2} 0 0"/>
+      <axis xyz="0 0 -1"/>
+    </joint>
+
+<gazebo reference="${prefix}_wheel">
+  <collision>
+    <surface>
+      <contact>
+        <ode>
+          <kp>1000000.0</kp> 
+          <kd>100.0</kd>
+          <min_depth>0.001</min_depth>
+          <max_vel>0.1</max_vel>
+        </ode>
+      </contact>
+      <friction>
+        <ode>
+          <mu>1.1</mu>
+          <mu2>1.1</mu2>
+        </ode>
+      </friction>
+    </surface>
+  </collision>
+</gazebo>
+  </xacro:macro>
+
+  <xacro:wheel prefix="front_left"  x_reflect="1"  y_reflect="1" />
+  <xacro:wheel prefix="front_right" x_reflect="1"  y_reflect="-1" />
+  <xacro:wheel prefix="back_left"   x_reflect="-1" y_reflect="1" />
+  <xacro:wheel prefix="back_right"  x_reflect="-1" y_reflect="-1" />
+
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.08"/>
+  </joint>
+
+  <gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+        <ros><remapping>~/out:=imu</remapping></ros>
+      </plugin>
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+    </sensor>
+  </gazebo>
+
+  <gazebo>
+    <plugin name="skid_steer_drive" filename="libgazebo_ros_diff_drive.so">
+      <num_wheel_pairs>2</num_wheel_pairs>
+      <left_joint>front_left_wheel_joint</left_joint>
+      <left_joint>back_left_wheel_joint</left_joint>
+      <right_joint>front_right_wheel_joint</right_joint>
+      <right_joint>back_right_wheel_joint</right_joint>
+      <wheel_separation>0.5</wheel_separation>
+      <wheel_diameter>0.2</wheel_diameter>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+    </plugin>
+  </gazebo>
+
+</robot>

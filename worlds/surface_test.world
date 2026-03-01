@@ -7,11 +7,24 @@
     <model name="flat_physics_surfaces">
       <static>true</static>
       <link name="link">
+
+      <physics type="ode">
+  <max_step_size>0.001</max_step_size>
+  <real_time_factor>1</real_time_factor>
+  <real_time_update_rate>1000</real_time_update_rate>
+  <ode>
+    <solver>
+      <type>quick</type>
+      <iters>150</iters> <sor>1.40</sor>
+    </solver>
+  </ode>
+</physics>
         
         <collision name="rubber_collision">
           <pose>-5 -5 0.01 0 0 0</pose>
           <geometry><box><size>10 10 0.02</size></box></geometry>
           <surface>
+          <torsional><ode><coefficient>1.0</coefficient><patch_radius>0.02</patch_radius></ode></torsional>
             <friction><ode><mu>1.3</mu><mu2>1.3</mu2></ode></friction>
             <contact><ode><kp>1e7</kp><kd>10.0</kd></ode></contact>
           </surface>
@@ -29,7 +42,7 @@
             <friction>
               <ode><mu>0.05</mu><mu2>0.05</mu2><slip1>0.2</slip1><slip2>0.2</slip2></ode>
             </friction>
-            <contact><ode><kp>1e6</kp><kd>1.0</kd></ode></contact>
+            <contact><ode><kp>5e5</kp><kd>1.0</kd></ode></contact>
           </surface>
         </collision>
         <visual name="ice_visual">
@@ -43,7 +56,7 @@
           <geometry><box><size>10 10 0.02</size></box></geometry>
           <surface>
             <friction>
-              <ode><mu>0.6</mu><mu2>0.6</mu2><slip1>0.4</slip1></ode>
+              <ode><mu>0.6</mu><mu2>0.6</mu2><slip1>0.4</slip1><slip2>0.4</slip2></ode>
             </friction>
             <contact><ode><kp>5e4</kp><kd>50.0</kd></ode></contact>
           </surface>
@@ -70,8 +83,10 @@
             </heightmap>
           </geometry>
           <surface>
+           <torsional><ode><coefficient>1.0</coefficient><patch_radius>0.02</patch_radius></ode></torsional>
             <friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction>
-            <contact><ode><restitution_coefficient>0.5</restitution_coefficient><threshold>0.01</threshold></ode></contact>
+              <contact><ode><kp>8e5</kp><kd>5.0</kd></ode></contact>
+            <contact><ode><restitution_coefficient>0.15</restitution_coefficient><threshold>0.01</threshold></ode></contact>
           </surface>
         </collision>
         <visual name="visual">
